@@ -16,8 +16,7 @@ public class TestIO {
 
     public static void testFile() {
         try {
-            // 绝对路径从 / 开始
-            File f = new File("/Users/lichenghao02/Workspace/VSCode_workspace/Cpp_Java_Exercise/src/java/io/sample.txt");
+            File f = new File("src/java/io/sample.txt");
             System.out.println("File path: " + f.toString());
             System.out.println(f.isFile());
             System.out.println("File size: " + f.length() + " byte");

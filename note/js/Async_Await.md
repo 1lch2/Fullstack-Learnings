@@ -1,8 +1,11 @@
 # Async/Await
+
 ## async 函数
+
 `async` 关键字在 ES2017 中引入，它的返回值是一个`Promise`对象。
 
 ### 用法
+
 `async` 函数返回一个 `Promise` 对象，可以使用 then 方法添加回调函数。当函数执行的时候，一旦遇到 await 就会先返回，等到异步操作完成，再接着执行函数体内后面的语句。如下例所示，3秒后才会打印log
 
 ```js
@@ -17,13 +20,14 @@ async function asyncPrint(value, ms) {
   console.log(value);
 }
 
-asyncPrint('hello world', 3000);
+asyncPrint("hello world", 3000);
 ```
 
 async 关键字让函数具有异步特征，但是其代码是同步求值的，在参数和闭包方面，异步函数和普通函数行为一致。如下例所示：
+
 ```js
 async function foo() {
-    console.log(1);
+  console.log(1);
 }
 
 foo();
@@ -34,15 +38,16 @@ console.log(2);
 ```
 
 若 async 函数返回了值（没有return的话会返回undefined），这个值会被`Promise.resolve()`包装成一个 Promise 对象。
+
 ```js
 async function a() {
-    console.log(1);
-    return 3;
-    // 等价于下面的写法
-    return Promise.resolve(3);
+  console.log(1);
+  return 3;
+  // 等价于下面的写法
+  return Promise.resolve(3);
 }
 
-a().then(res => console.log(res));
+a().then((res) => console.log(res));
 console.log(2);
 
 // 1
@@ -51,15 +56,16 @@ console.log(2);
 ```
 
 ## 错误处理
+
 ```js
 async function test() {
   try {
     await new Promise((resolve) => {
-      setTimeout(function() {
+      setTimeout(function () {
         console.log("waited for 3s");
         resolve("result");
-      }, 3000)
-    }).then(res => console.log("res: " + res))
+      }, 3000);
+    }).then((res) => console.log("res: " + res));
 
     console.log("all good");
 
@@ -70,7 +76,7 @@ async function test() {
     // 则下方的 catch 代码块不会捕获到错误
 
     console.log("err happened");
-  } catch(err) {
+  } catch (err) {
     console.log("catched an err: " + err);
   }
 
@@ -87,22 +93,23 @@ test();
 ```
 
 上述例子，如果Promise reject时候不await，则下方catch块无法捕获到，例如
+
 ```js
 // 这个例子会打印 err 1
 async () => {
   try {
     await Promise.reject(1);
   } catch (err) {
-    console.log('err',err)
+    console.log("err", err);
   }
-}
+};
 
 // 这个例子直接抛出错误
 // Uncaught (in promise) 1
 try {
   Promise.reject(1); // 注意这里没有await
 } catch (err) {
-  console.log('err',err)
+  console.log("err", err);
 }
 ```
 
@@ -111,9 +118,11 @@ try {
 使用await 之后，操作同步化了。
 
 ## await
+
 await 操作符用于等待一个Promise 对象。它只能在异步函数 `async function` 中使用。
 
 > `await` 等待的实际上是一个 Thenable 对象，也就是有 `.then()` 方法的对象。由此实际上可以不使用 Promise 创建一个可以被await的函数。如下所示
+>
 > ```js
 > /**
 >  * 一个不使用 new Promise() 实现的 sleep 函数。
@@ -122,54 +131,58 @@ await 操作符用于等待一个Promise 对象。它只能在异步函数 `asyn
 >  */
 > function sleep(ms) {
 >   return {
->     then: function(resolve) {
+>     then: function (resolve) {
 >       // await 关键字会调用这个 then 方法，
 >       // 并将 async 函数的后续部分作为 resolve 回调传入。
 >       // 我们使用 setTimeout 在指定时间后执行这个回调，
 >       // 从而让 async 函数恢复执行。
 >       setTimeout(resolve, ms);
->     }
+>     },
 >   };
 > }
 >
 > // --- 使用示例 ---
 > async function main() {
->   console.log('程序开始');
+>   console.log("程序开始");
 >   console.log(`当前时间: ${new Date().toLocaleTimeString()}`);
 >
 >   await sleep(3000); // 等待3秒
 >
->   console.log('3秒后，程序继续');
+>   console.log("3秒后，程序继续");
 >   console.log(`当前时间: ${new Date().toLocaleTimeString()}`);
 > }
+> ```
 
 ### 用法
+
 `[返回值] = await [表达式]`
 
 await 表达式会暂停当前 async function 的执行，等待 Promise 处理完成。若 Promise 正常处理(fulfilled)，其回调的resolve函数参数作为 await 表达式的值，继续执行 async function。
 
 若 Promise 处理异常(rejected)，await 表达式会把 Promise 的异常原因抛出，reject的参数会被catch方法的回调函数接收到。
+
 ```js
 async function f() {
-  await Promise.reject('出错了');
+  await Promise.reject("出错了");
 }
 
 f()
-.then(v => console.log(v))
-.catch(e => console.log(e))
+  .then((v) => console.log(v))
+  .catch((e) => console.log(e));
 // 出错了
 ```
 
 ### 停止和恢复执行
+
 async/await 中真正起作用的是 await ，如果一个 async 函数中没有使用到 await，那它的表现和普通函数无异。
 
 JS在碰到 await 关键字时候，会记录在哪里暂停执行，知道 await 右边的值可用时，JS运行环境会向消息队列中推送一个任务，恢复异步函数的执行。因此，即使 await 后接着一个立即可用的值，函数剩余部分也会被**异步**求值。如下例所示：
 
 ```js
 async function foo() {
-    console.log(2);
-    await null;
-    console.log(4);
+  console.log(2);
+  await null;
+  console.log(4);
 }
 
 console.log(1);
@@ -183,6 +196,7 @@ console.log(3);
 ```
 
 过程如下：
+
 1. 打印 1
 2. 执行foo，打印 2
 3. 遇到 await，暂停执行
@@ -193,6 +207,7 @@ console.log(3);
 8. foo 返回
 
 当 await 后面是一个 promise 时，为了执行异步函数，会有两个任务被加到消息队列，并被异步求值。如下例所示：
+
 ```js
 async function foo() {
   console.log(2);
@@ -224,6 +239,7 @@ console.log(5);
 ```
 
 具体执行过程如下：
+
 1. 打印 1
 2. 调用异步函数 foo()，打印 2
 3. 遇到 await ，暂停执行，向消息队列中添加一个 promise 完成后执行的任务
@@ -245,8 +261,8 @@ console.log(5);
 19. 打印 9
 20. foo() 返回
 
-
 #### async/await 和 promise 一块使用
+
 ```js
 // 1. 同步任务先运行
 console.log(1);
@@ -287,10 +303,10 @@ new Promise((resolve) => {
 console.log(5);
 ```
 
-
 若异步函数返回了一个 promise 而不是立即可用的值，则中断恢复时会解析 promise 后再向任务队列推入新任务，然后才能轮到中断部分后续运行。示例如下：
 
 1 到 5 的过程同上
+
 ```js
 console.log(1);
 
@@ -313,7 +329,7 @@ async function fn2() {
   // 2. 执行同步任务
   console.log(3);
   // 3. 这里先向微任务队列推入解析promise的任务
-  return Promise.resolve(7)
+  return Promise.resolve(7);
 }
 
 fn1();
@@ -332,31 +348,33 @@ console.log(5);
 ```
 
 ## async 函数返回值细节
+
 async 函数总是返回一个 Promise，但返回值的处理方式需要特别注意：
 
 ```js
 // 1. 返回非 Promise 值 - 会被 Promise.resolve() 包装
 async function foo() {
-  return 1;  // 等价于 return Promise.resolve(1)
+  return 1; // 等价于 return Promise.resolve(1)
 }
 
 // 2. 返回 Promise - 直接返回该 Promise，不会双重包装
 async function bar() {
-  return Promise.resolve(2);  // 返回的就是这个 Promise，不会变成 Promise.resolve(Promise.resolve(2))
+  return Promise.resolve(2); // 返回的就是这个 Promise，不会变成 Promise.resolve(Promise.resolve(2))
 }
 
 // 3. 返回 thenable 对象 - 会被 Promise.resolve() 处理
 async function baz() {
-  return {  // 会被 Promise.resolve() 解析
+  return {
+    // 会被 Promise.resolve() 解析
     then(resolve) {
       resolve(3);
-    }
+    },
   };
 }
 
-foo().then(console.log);  // 1
-bar().then(console.log);  // 2
-baz().then(console.log);  // 3
+foo().then(console.log); // 1
+bar().then(console.log); // 2
+baz().then(console.log); // 3
 ```
 
 **重要**：如果返回值是 Promise，async 函数返回的就是这个 Promise 对象本身，而不是再创建一个新的 Promise。这意味着：
@@ -365,24 +383,26 @@ baz().then(console.log);  // 3
 const p = Promise.resolve(42);
 
 async function foo() {
-  return p;  // 直接返回原 Promise
+  return p; // 直接返回原 Promise
 }
 
 async function bar() {
-  return await p;  // await 解包后，再用 Promise.resolve() 包装
+  return await p; // await 解包后，再用 Promise.resolve() 包装
 }
 
-console.log(foo() === p);  // true，返回的是同一个 Promise
-console.log(bar() === p);  // false，返回的是新 Promise
+console.log(foo() === p); // true，返回的是同一个 Promise
+console.log(bar() === p); // false，返回的是新 Promise
 ```
 
 ## 循环中的 await
+
 循环中使用 async/await 和直接使用 Promise.then 效果截然不同。
 
 如下代码预期每隔一秒输出一个数字，最后输出前面几个数字之和。
+
 ```js
 function delay(num) {
-  return new Promise(resolve => {
+  return new Promise((resolve) => {
     setTimeout(() => {
       console.log(num);
       resolve(num);
@@ -394,21 +414,22 @@ function total(n) {
   // implementation
 }
 
-total(3).then(res => console.log(res));
+total(3).then((res) => console.log(res));
 ```
 
 Promise 实现如下
+
 ```js
 function total(n) {
   let sum = 0;
-  for(let i = 0; i < n; i++) {
-    delay(i).then(res => sum += res);
+  for (let i = 0; i < n; i++) {
+    delay(i).then((res) => (sum += res));
   }
 
-  return new Promise(resolve => resolve(sum));
+  return new Promise((resolve) => resolve(sum));
 }
 
-total(3).then(res => console.log(res));
+total(3).then((res) => console.log(res));
 
 // total: 0
 // 0
@@ -421,16 +442,17 @@ total(3).then(res => console.log(res));
 原因是循环中使用 Promise.then 会一次性添加三个任务，他们的定时器同步执行，等待的一秒被压缩到了一起。
 
 改用 async/await 实现如下：
+
 ```js
 async function total(n) {
   let sum = 0;
-  for(let i = 0; i < n; i++) {
+  for (let i = 0; i < n; i++) {
     sum += await delay(i);
   }
   return sum;
 }
 
-total(3).then(res => console.log("total: " + res));
+total(3).then((res) => console.log("total: " + res));
 
 // 0
 // 1
@@ -465,6 +487,24 @@ const arr = [0, 1, 2];
 })();
 ```
 
+## forEach中使用await的陷阱
+
+如下所示：
+
+```js
+const result = [];
+someData.forEach(val => {
+  const value = await someFunction(val);
+  result.push(value);
+})
+
+return result;
+```
+
+forEach + async 是经典陷阱。 forEach 不关心回调的返回值，async 回调变成 fire-and-forget。
+
+正确做法是把这个forEach改用 Promise.all()。
+
 ## async/await 的实现原理
 
 async/await 本质上是 **Generator 函数 + 自动执行器** 的语法糖。理解其实现需要掌握三个核心概念：
@@ -475,18 +515,18 @@ Generator 函数返回一个迭代器对象，通过 `yield` 关键字暂停执�
 
 ```js
 function* gen() {
-  console.log('start');
-  const x = yield 1;  // 暂停，返回 { value: 1, done: false }
-  console.log('x:', x);
-  const y = yield 2;  // 暂停，返回 { value: 2, done: false }
-  console.log('y:', y);
-  return 3;           // 结束，返回 { value: 3, done: true }
+  console.log("start");
+  const x = yield 1; // 暂停，返回 { value: 1, done: false }
+  console.log("x:", x);
+  const y = yield 2; // 暂停，返回 { value: 2, done: false }
+  console.log("y:", y);
+  return 3; // 结束，返回 { value: 3, done: true }
 }
 
 const iterator = gen();
-console.log(iterator.next());      // start → { value: 1, done: false }
-console.log(iterator.next('a'));   // x: a → { value: 2, done: false }
-console.log(iterator.next('b'));   // y: b → { value: 3, done: true }
+console.log(iterator.next()); // start → { value: 1, done: false }
+console.log(iterator.next("a")); // x: a → { value: 2, done: false }
+console.log(iterator.next("b")); // y: b → { value: 3, done: true }
 ```
 
 ### 2. Promise 的 then 方法
@@ -495,9 +535,9 @@ Promise 的 `.then()` 方法可以将后续代码推迟到微任务中执行，�
 
 ```js
 Promise.resolve()
-  .then(() => console.log('microtask 1'))
-  .then(() => console.log('microtask 2'));
-console.log('sync');
+  .then(() => console.log("microtask 1"))
+  .then(() => console.log("microtask 2"));
+console.log("sync");
 // 输出顺序：sync → microtask 1 → microtask 2
 ```
 
@@ -507,7 +547,7 @@ console.log('sync');
 
 ```js
 async function fetchData() {
-  const response = await fetch('/api/data');
+  const response = await fetch("/api/data");
   const data = await response.json();
   return data;
 }
@@ -518,14 +558,14 @@ Babel 会将其转换为类似下面的代码（简化版）：
 ```js
 function fetchData() {
   return _asyncToGenerator(function* () {
-    const response = yield fetch('/api/data');
+    const response = yield fetch("/api/data");
     const data = yield response.json();
     return data;
   })();
 }
 
 function _asyncToGenerator(fn) {
-  return function() {
+  return function () {
     const gen = fn.apply(this, arguments);
 
     return new Promise((resolve, reject) => {
@@ -541,13 +581,13 @@ function _asyncToGenerator(fn) {
           resolve(info.value);
         } else {
           Promise.resolve(info.value).then(
-            value => step('next', value),
-            error => step('throw', error)
+            (value) => step("next", value),
+            (error) => step("throw", error),
           );
         }
       }
 
-      step('next');
+      step("next");
     });
   };
 }
@@ -555,7 +595,7 @@ function _asyncToGenerator(fn) {
 
 ### 核心实现逻辑
 
-1. **_asyncToGenerator** 是一个高阶函数，它：
+1. **\_asyncToGenerator** 是一个高阶函数，它：
    - 返回一个新的函数
    - 这个返回的函数返回一个 Promise
 
@@ -578,7 +618,7 @@ function _asyncToGenerator(fn) {
 ```js
 // 手动实现 async/await
 function asyncFunction(generatorFunc) {
-  return function(...args) {
+  return function (...args) {
     const generator = generatorFunc(...args);
 
     return new Promise((resolve, reject) => {
@@ -589,8 +629,8 @@ function asyncFunction(generatorFunc) {
         } else {
           // result.value 就是 await 后面的表达式
           Promise.resolve(result.value)
-            .then(res => handle(generator.next(res)))  // 将结果传回给 yield 表达式
-            .catch(err => handle(generator.throw(err)));  // 错误处理
+            .then((res) => handle(generator.next(res))) // 将结果传回给 yield 表达式
+            .catch((err) => handle(generator.throw(err))); // 错误处理
         }
       }
 
@@ -601,11 +641,11 @@ function asyncFunction(generatorFunc) {
 
 // 使用方式
 const fetchData = asyncFunction(function* () {
-  console.log('start');
-  const result1 = yield Promise.resolve(1);  // 相当于 await
-  console.log('result1:', result1);
-  const result2 = yield Promise.resolve(2);  // 相当于 await
-  console.log('result2:', result2);
+  console.log("start");
+  const result1 = yield Promise.resolve(1); // 相当于 await
+  console.log("result1:", result1);
+  const result2 = yield Promise.resolve(2); // 相当于 await
+  console.log("result2:", result2);
   return result1 + result2;
 });
 
@@ -633,7 +673,7 @@ async function foo() {
 
 ```js
 function foo() {
-  return new Promise(resolve => {
+  return new Promise((resolve) => {
     console.log(1);
 
     // await 做的事情：
@@ -654,6 +694,7 @@ await 42;
 ```
 
 即使值立即可用，await 也会：
+
 1. 包装成 `Promise.resolve(42)`
 2. 注册 `.then()` 回调
 3. 这个回调会在当前同步代码执行完后的微任务阶段执行
@@ -663,10 +704,10 @@ await 42;
 ### 总结
 
 async/await 的实现本质上是：
+
 - **语法糖**：Generator 的 yield + 自动执行器
 - **核心机制**：Promise 的 `.then()` 将代码推迟到微任务
 - **暂停效果**：yield 让函数暂停，Promise.then 恢复执行
 - **错误处理**：try/catch 转换为 generator.throw()
 
 这种设计让异步代码看起来像同步代码，同时保持了非阻塞的特性。
-
